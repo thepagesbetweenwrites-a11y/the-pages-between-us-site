@@ -111,7 +111,7 @@ export default function Landing() {
               <TiltBook />
             )}
             <p className="featured-tap" aria-hidden>
-              Tap the book to open it
+              Tap the cover to enter
             </p>
           </div>
           <m.div className="featured-copy" {...reveal}>

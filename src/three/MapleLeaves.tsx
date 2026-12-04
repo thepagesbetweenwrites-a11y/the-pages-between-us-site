@@ -13,6 +13,9 @@ interface Leaf {
   phase: number;
 }
 
+/** Linear luminance ceiling for a leaf. Experience's Bloom starts at 0.6 (smoothing 0.2). */
+const LEAF_LUMA_CAP = 0.5;
+
 const COLORS = ["#b8321f", "#c9481c", "#d76a22", "#e08b2c", "#a8261c", "#D4A359"];
 
 // Autumn maple leaves that fall through the camera's neighbourhood and get
@@ -21,6 +24,22 @@ export function MapleLeaves({ count = 110 }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
   const camera = useThree((s) => s.camera);
   const texture = useMemo(() => mapleTexture(), []);
+  // The cursor lantern (intensity ~28) can push a nearby leaf past the 0.6 Bloom threshold.
+  // Scale each fragment so its Rec.709 luminance (green-weighted, as Bloom measures it)
+  // never exceeds LEAF_LUMA_CAP: leaves warm up on hover but never halo.
+  const capLuma = useMemo(
+    () => (shader: THREE.WebGLProgramParametersWithUniforms) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <opaque_fragment>",
+        `{
+          float leafLuma = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
+          outgoingLight *= min(1.0, ${LEAF_LUMA_CAP.toFixed(2)} / max(leafLuma, 1e-4));
+        }
+        #include <opaque_fragment>`,
+      );
+    },
+    [],
+  );
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const tmp = useMemo(
     () => ({ cursor: new THREE.Vector3(), dir: new THREE.Vector3(), d: new THREE.Vector3(), color: new THREE.Color() }),
@@ -111,6 +130,7 @@ export function MapleLeaves({ count = 110 }) {
         metalness={0}
         emissive={"#3a1408"}
         emissiveIntensity={0.6}
+        onBeforeCompile={capLuma}
       />
     </instancedMesh>
   );

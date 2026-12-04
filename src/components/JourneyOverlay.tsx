@@ -1,6 +1,6 @@
 import { AnimatePresence, motion as m, useTransform } from "framer-motion";
 import type { MotionValue } from "framer-motion";
-import { ArrowDown, X, BookOpen } from "lucide-react";
+import { ArrowDown, ArrowRight, X, BookOpen } from "lucide-react";
 import { CAMERA_END, CAMERA_START, STATIONS } from "../three/Experience";
 import { setState, useUI } from "../lib/store";
 import type { ArtifactId } from "../lib/store";
@@ -41,6 +41,7 @@ export function JourneyOverlay({ progress, onEnter }: { progress: MotionValue<nu
   const inspect = useUI((s) => s.inspect);
   const heroOpacity = useTransform(progress, [0, 0.06], [1, 0]);
   const heroY = useTransform(progress, [0, 0.08], [0, -60]);
+  const heroClickable = useTransform(heroOpacity, (o) => (o < 0.1 ? "none" : "auto"));
   const cal = useBand(progress, at(STATIONS.calligraphy, 5), 0.07);
   const epi = useBand(progress, at(STATIONS.epigraph, 4), 0.06);
   const tix = useBand(progress, at(STATIONS.ticket, 4), 0.05);
@@ -63,6 +64,15 @@ export function JourneyOverlay({ progress, onEnter }: { progress: MotionValue<nu
           ))}
         </h1>
         <p className="hero-sub">Fujinomachi · a small coastal town in rural Japan · autumn</p>
+        {/* Shortcut for visitors who want the chapter, not the walk. Unclickable once the hero fades. */}
+        <m.button
+          className="pill hero-read"
+          style={{ pointerEvents: heroClickable }}
+          onClick={(e) => onEnter(e.clientX / window.innerWidth, e.clientY / window.innerHeight)}
+        >
+          <span>Read Chapter 01</span>
+          <ArrowRight size={14} strokeWidth={1.5} aria-hidden />
+        </m.button>
         <div className="scroll-hint">
           <ArrowDown size={16} strokeWidth={1.5} />
           <span>Scroll to arrive</span>

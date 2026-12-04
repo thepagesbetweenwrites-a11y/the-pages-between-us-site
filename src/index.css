@@ -135,6 +135,19 @@ button {
   opacity: 0;
   animation: fade 1.6s 0.9s var(--ease) forwards;
 }
+.hero-read {
+  margin-top: 26px;
+  cursor: pointer;
+  color: var(--paper);
+  opacity: 0;
+  animation: fade 1.2s 1.2s var(--ease) forwards;
+}
+.hero-read svg {
+  transition: transform 0.3s var(--ease);
+}
+.hero-read:hover svg {
+  transform: translateX(3px);
+}
 .scroll-hint {
   position: absolute;
   bottom: 40px;
